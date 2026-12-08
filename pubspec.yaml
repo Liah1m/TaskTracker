@@ -30,6 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   material_ui: ^1.1.0
 
   # The following adds the Cupertino Icons font to your application.
@@ -41,6 +43,7 @@ dependencies:
   go_router: ^18.2.0
   intl: ^0.20.3
   uuid: ^4.6.0
+  cupertino_ui: ^1.1.8
 
 dev_dependencies:
   flutter_test:
