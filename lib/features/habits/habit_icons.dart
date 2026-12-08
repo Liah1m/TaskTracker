@@ -28,4 +28,5 @@ const habitIcons = <String, String>{
 
 const defaultHabitIcon = 'water';
 
-String emojiForIcon(String key) => habitIcons[key] ?? habitIcons[defaultHabitIcon]!;
+String emojiForIcon(String key) =>
+    habitIcons[key] ?? habitIcons[defaultHabitIcon]!;

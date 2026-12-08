@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers/today_provider.dart';
 import '../../core/utils/weekday_mask.dart';
@@ -19,9 +19,7 @@ final activeHabitsProvider = StreamProvider<List<Habit>>((ref) {
 /// Р›РѕРіРё Р·Р° РїРѕСЃР»РµРґРЅРёРµ 90 РґРЅРµР№: С…РІР°С‚Р°РµС‚ РґР»СЏ СЃС‚СЂРёРєРѕРІ РЅР° РіР»Р°РІРЅРѕР№.
 final recentHabitLogsProvider = StreamProvider<List<HabitLog>>((ref) {
   final today = ref.watch(todayProvider);
-  return ref.watch(habitsRepositoryProvider).watchLogsSince(
-    today.addDays(-90),
-  );
+  return ref.watch(habitsRepositoryProvider).watchLogsSince(today.addDays(-90));
 });
 
 /// РџСЂРёРІС‹С‡РєРё, Р·Р°РїР»Р°РЅРёСЂРѕРІР°РЅРЅС‹Рµ РЅР° СЃРµРіРѕРґРЅСЏ, СЃ РѕС‚РјРµС‚РєРѕР№ Рё СЃС‚СЂРёРєРѕРј.
@@ -70,6 +68,7 @@ class HabitsController {
     int target = 1,
     String? unit,
     required int weekdays,
+    String? reminderTime,
   }) => _repository.create(
     title: title,
     icon: icon,
@@ -78,6 +77,7 @@ class HabitsController {
     target: target,
     unit: unit,
     weekdays: weekdays,
+    reminderTime: reminderTime,
   );
 
   Future<void> update(
@@ -89,6 +89,7 @@ class HabitsController {
     int target = 1,
     String? unit,
     required int weekdays,
+    String? reminderTime,
   }) => _repository.update(
     habit,
     title: title,
@@ -98,6 +99,7 @@ class HabitsController {
     target: target,
     unit: unit,
     weekdays: weekdays,
+    reminderTime: reminderTime,
   );
 
   Future<void> toggle(Habit habit) => _repository.toggle(habit);
@@ -112,4 +114,3 @@ class HabitsController {
 final habitsControllerProvider = Provider<HabitsController>((ref) {
   return HabitsController(ref.watch(habitsRepositoryProvider));
 });
-

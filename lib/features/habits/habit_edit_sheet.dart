@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
 import '../../core/errors.dart';
+import '../../core/notifications/notification_service.dart';
 import '../../core/utils/weekday_mask.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/streak.dart';
@@ -47,6 +48,7 @@ class _HabitEditSheetState extends ConsumerState<HabitEditSheet> {
       widget.habit?.color ?? AppColors.habitPalette.first.toARGB32();
   late int _type = widget.habit?.type ?? HabitType.binary;
   late int _weekdays = widget.habit?.weekdays ?? WeekdayMask.everyDay;
+  late String? _reminderTime = widget.habit?.reminderTime;
 
   String? _error;
   bool _saving = false;
@@ -69,6 +71,10 @@ class _HabitEditSheetState extends ConsumerState<HabitEditSheet> {
     final controller = ref.read(habitsControllerProvider);
     final target = int.tryParse(_target.text.trim()) ?? 0;
 
+    if (_reminderTime != null) {
+      await NotificationService.instance.requestPermissions();
+    }
+
     try {
       if (widget.isEditing) {
         await controller.update(
@@ -80,6 +86,7 @@ class _HabitEditSheetState extends ConsumerState<HabitEditSheet> {
           target: target,
           unit: _unit.text,
           weekdays: _weekdays,
+          reminderTime: _reminderTime,
         );
       } else {
         await controller.create(
@@ -90,6 +97,7 @@ class _HabitEditSheetState extends ConsumerState<HabitEditSheet> {
           target: target,
           unit: _unit.text,
           weekdays: _weekdays,
+          reminderTime: _reminderTime,
         );
       }
       if (mounted) Navigator.of(context).pop();
@@ -98,6 +106,23 @@ class _HabitEditSheetState extends ConsumerState<HabitEditSheet> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Future<void> _pickReminderTime() async {
+    final current = _reminderTime ?? '09:00';
+    final parts = current.split(':');
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: int.tryParse(parts[0]) ?? 9,
+        minute: int.tryParse(parts.length > 1 ? parts[1] : '0') ?? 0,
+      ),
+    );
+    if (picked == null) return;
+    final formatted =
+        '${picked.hour.toString().padLeft(2, '0')}:'
+        '${picked.minute.toString().padLeft(2, '0')}';
+    setState(() => _reminderTime = formatted);
   }
 
   Future<void> _delete() async {
@@ -213,14 +238,8 @@ class _HabitEditSheetState extends ConsumerState<HabitEditSheet> {
             const SizedBox(height: AppSpacing.sm),
             SegmentedButton<int>(
               segments: const [
-                ButtonSegment(
-                  value: HabitType.binary,
-                  label: Text('Да/Нет'),
-                ),
-                ButtonSegment(
-                  value: HabitType.counter,
-                  label: Text('Счётчик'),
-                ),
+                ButtonSegment(value: HabitType.binary, label: Text('Да/Нет')),
+                ButtonSegment(value: HabitType.counter, label: Text('Счётчик')),
               ],
               selected: {_type},
               onSelectionChanged: (selection) =>
@@ -273,9 +292,11 @@ class _HabitEditSheetState extends ConsumerState<HabitEditSheet> {
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
               children: [
-                for (var weekday = DateTime.monday;
-                    weekday <= DateTime.sunday;
-                    weekday++)
+                for (
+                  var weekday = DateTime.monday;
+                  weekday <= DateTime.sunday;
+                  weekday++
+                )
                   FilterChip(
                     label: Text(_weekdayLabels[weekday - 1]),
                     selected: WeekdayMask.includesWeekday(_weekdays, weekday),
@@ -285,6 +306,34 @@ class _HabitEditSheetState extends ConsumerState<HabitEditSheet> {
                   ),
               ],
             ),
+            const SizedBox(height: AppSpacing.lg),
+            Row(
+              children: [
+                _Label('Напоминание'),
+                const Spacer(),
+                Switch(
+                  value: _reminderTime != null,
+                  onChanged: (on) =>
+                      setState(() => _reminderTime = on ? '09:00' : null),
+                ),
+              ],
+            ),
+            if (_reminderTime != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: _pickReminderTime,
+                  icon: const Icon(Icons.alarm, size: 18),
+                  label: Text(_reminderTime!),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Придёт в выбранные дни недели. Разрешение спросим при сохранении.',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: AppSpacing.xl),
             Row(
               children: [
@@ -385,12 +434,7 @@ class _ColorOption extends StatelessWidget {
             width: 3,
           ),
           boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: color.withValues(alpha: 0.6),
-                    blurRadius: 8,
-                  ),
-                ]
+              ? [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 8)]
               : null,
         ),
       ),

@@ -5,15 +5,16 @@ import 'tokens.dart';
 /// Собирает ThemeData из токенов (docs/06-design.md).
 abstract final class AppTheme {
   static ThemeData dark() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.accent,
-      brightness: Brightness.dark,
-    ).copyWith(
-      primary: AppColors.accent,
-      surface: AppColors.surface,
-      onSurface: AppColors.textPrimary,
-      error: AppColors.danger,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.accent,
+          brightness: Brightness.dark,
+        ).copyWith(
+          primary: AppColors.accent,
+          surface: AppColors.surface,
+          onSurface: AppColors.textPrimary,
+          error: AppColors.danger,
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -47,15 +48,16 @@ abstract final class AppTheme {
   }
 
   static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.accent,
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: AppColors.accent,
-      surface: AppColors.surfaceLight,
-      onSurface: AppColors.textPrimaryLight,
-      error: AppColors.danger,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.accent,
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: AppColors.accent,
+          surface: AppColors.surfaceLight,
+          onSurface: AppColors.textPrimaryLight,
+          error: AppColors.danger,
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -101,17 +103,9 @@ abstract final class AppTheme {
         color: primary,
       ),
       // body: 16/22
-      bodyLarge: TextStyle(
-        fontSize: 16,
-        height: 22 / 16,
-        color: primary,
-      ),
+      bodyLarge: TextStyle(fontSize: 16, height: 22 / 16, color: primary),
       // caption: 13/18
-      bodySmall: TextStyle(
-        fontSize: 13,
-        height: 18 / 13,
-        color: secondary,
-      ),
+      bodySmall: TextStyle(fontSize: 13, height: 18 / 13, color: secondary),
       // section: 13/16, 600, uppercase
       labelSmall: TextStyle(
         fontSize: 13,

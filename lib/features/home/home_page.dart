@@ -6,6 +6,7 @@ import '../../app/theme/tokens.dart';
 import '../../core/providers/today_provider.dart';
 import '../habits/habit_edit_sheet.dart';
 import '../habits/habits_grid.dart';
+import '../settings/settings_sheet.dart';
 import '../tasks/task_edit_sheet.dart';
 import '../tasks/tasks_section.dart';
 import 'day_progress.dart';
@@ -62,7 +63,24 @@ class _HomePageState extends ConsumerState<HomePage>
                   child: Text(_dateLabel(now), style: textTheme.titleLarge),
                 ),
                 _DayProgress(done: progress.done, total: progress.total),
+                const SizedBox(width: AppSpacing.xs),
+                IconButton(
+                  onPressed: () => SettingsSheet.show(context),
+                  icon: const Icon(Icons.settings_outlined, size: 20),
+                  tooltip: 'Настройки',
+                  visualDensity: VisualDensity.compact,
+                ),
               ],
+            ),
+            AnimatedSize(
+              duration: AppDurations.moveToCompleted,
+              alignment: Alignment.topCenter,
+              child: progress.total > 0 && progress.done == progress.total
+                  ? const Padding(
+                      padding: EdgeInsets.only(top: AppSpacing.lg),
+                      child: _AllDoneBanner(),
+                    )
+                  : const SizedBox(width: double.infinity),
             ),
             const SizedBox(height: AppSpacing.xl),
             _SectionTitle(
@@ -139,12 +157,57 @@ class _DayProgress extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.pill),
         border: Border.all(color: theme.dividerColor),
       ),
-      child: Text(
-        '$done/$total',
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: color,
-          fontSize: 13,
+      child: AnimatedSwitcher(
+        duration: AppDurations.taskStrike,
+        child: Text(
+          '$done/$total',
+          key: ValueKey('$done/$total'),
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: color,
+            fontSize: 13,
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _AllDoneBanner extends StatelessWidget {
+  const _AllDoneBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        gradient: LinearGradient(
+          colors: [
+            AppColors.success.withValues(alpha: 0.18),
+            AppColors.accent.withValues(alpha: 0.12),
+          ],
+        ),
+        border: Border.all(color: AppColors.success.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          const Text('🎉', style: TextStyle(fontSize: 20)),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              'Всё готово! Отличный день.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppColors.success,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

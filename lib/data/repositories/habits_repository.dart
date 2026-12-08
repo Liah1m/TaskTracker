@@ -1,4 +1,4 @@
-﻿import 'package:drift/drift.dart';
+import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/errors.dart';
@@ -28,6 +28,7 @@ class HabitsRepository {
     int target = 1,
     String? unit,
     required int weekdays,
+    String? reminderTime,
   }) async {
     final normalized = _validate(
       title: title,
@@ -35,6 +36,7 @@ class HabitsRepository {
       target: target,
       unit: unit,
       weekdays: weekdays,
+      reminderTime: reminderTime,
     );
     final now = DateTime.now().millisecondsSinceEpoch;
     await _dao.insertHabit(
@@ -48,6 +50,7 @@ class HabitsRepository {
         target: Value(normalized.target),
         unit: Value(normalized.unit),
         weekdays: Value(weekdays),
+        reminderTime: Value(normalized.reminderTime),
         sortOrder: Value(now),
       ),
     );
@@ -62,6 +65,7 @@ class HabitsRepository {
     int target = 1,
     String? unit,
     required int weekdays,
+    String? reminderTime,
   }) async {
     final normalized = _validate(
       title: title,
@@ -69,6 +73,7 @@ class HabitsRepository {
       target: target,
       unit: unit,
       weekdays: weekdays,
+      reminderTime: reminderTime,
     );
     await _dao.updateHabit(
       habit.id,
@@ -80,6 +85,7 @@ class HabitsRepository {
         target: Value(normalized.target),
         unit: Value(normalized.unit),
         weekdays: Value(weekdays),
+        reminderTime: Value(normalized.reminderTime),
       ),
     );
   }
@@ -127,32 +133,51 @@ class HabitsRepository {
     );
   }
 
-  ({String title, int target, String? unit}) _validate({
+  ({String title, int target, String? unit, String? reminderTime}) _validate({
     required String title,
     required int type,
     required int target,
     required String? unit,
     required int weekdays,
+    required String? reminderTime,
   }) {
     final cleanTitle = title.trim();
     if (cleanTitle.isEmpty) {
-      throw const AppFailure('РќР°Р·РІР°РЅРёРµ РїСЂРёРІС‹С‡РєРё РЅРµ РјРѕР¶РµС‚ Р±С‹С‚СЊ РїСѓСЃС‚С‹Рј');
+      throw const AppFailure(
+        'РќР°Р·РІР°РЅРёРµ РїСЂРёРІС‹С‡РєРё РЅРµ РјРѕР¶РµС‚ Р±С‹С‚СЊ РїСѓСЃС‚С‹Рј',
+      );
     }
     if (cleanTitle.length > 200) {
-      throw const AppFailure('РќР°Р·РІР°РЅРёРµ РґР»РёРЅРЅРµРµ 200 СЃРёРјРІРѕР»РѕРІ');
+      throw const AppFailure(
+        'РќР°Р·РІР°РЅРёРµ РґР»РёРЅРЅРµРµ 200 СЃРёРјРІРѕР»РѕРІ',
+      );
     }
     if (!WeekdayMask.isValid(weekdays)) {
-      throw const AppFailure('Р’С‹Р±РµСЂРёС‚Рµ С…РѕС‚СЏ Р±С‹ РѕРґРёРЅ РґРµРЅСЊ РЅРµРґРµР»Рё');
+      throw const AppFailure(
+        'Р’С‹Р±РµСЂРёС‚Рµ С…РѕС‚СЏ Р±С‹ РѕРґРёРЅ РґРµРЅСЊ РЅРµРґРµР»Рё',
+      );
     }
     if (type == HabitType.counter && target < 1) {
-      throw const AppFailure('Р¦РµР»СЊ РґРѕР»Р¶РЅР° Р±С‹С‚СЊ РЅРµ РјРµРЅСЊС€Рµ 1');
+      throw const AppFailure(
+        'Р¦РµР»СЊ РґРѕР»Р¶РЅР° Р±С‹С‚СЊ РЅРµ РјРµРЅСЊС€Рµ 1',
+      );
     }
     final cleanUnit = unit?.trim();
+    final cleanReminder = reminderTime?.trim();
+    if (cleanReminder != null && cleanReminder.isNotEmpty) {
+      final match = RegExp(r'^([01]\d|2[0-3]):([0-5]\d)$')
+          .firstMatch(cleanReminder);
+      if (match == null) {
+        throw const AppFailure('Время напоминания должно быть в формате ЧЧ:ММ');
+      }
+    }
     return (
       title: cleanTitle,
       target: type == HabitType.counter ? target : 1,
       unit: cleanUnit == null || cleanUnit.isEmpty ? null : cleanUnit,
+      reminderTime: cleanReminder == null || cleanReminder.isEmpty
+          ? null
+          : cleanReminder,
     );
   }
 }
-

@@ -25,9 +25,8 @@ class TasksSection extends ConsumerWidget {
             padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
             child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
           ),
-          error: (error, _) => _ErrorState(
-            onRetry: () => ref.invalidate(activeTasksProvider),
-          ),
+          error: (error, _) =>
+              _ErrorState(onRetry: () => ref.invalidate(activeTasksProvider)),
           data: (tasks) {
             if (tasks.isEmpty) {
               return const _EmptyState();

@@ -31,13 +31,32 @@ class HabitsDao extends DatabaseAccessor<AppDatabase> with _$HabitsDaoMixin {
 
   Future<void> insertHabit(HabitsCompanion entry) => into(habits).insert(entry);
 
+  /// Вставка при импорте: `insertOrIgnore` для режима «дополнить».
+  Future<void> insertHabitRaw(
+    HabitsCompanion entry, {
+    InsertMode mode = InsertMode.insertOrAbort,
+  }) => into(habits).insert(entry, mode: mode);
+
+  Future<List<Habit>> all() => select(habits).get();
+
+  Future<List<HabitLog>> allLogs() => select(habitLogs).get();
+
+  Future<Habit?> byId(String id) =>
+      (select(habits)..where((h) => h.id.equals(id))).getSingleOrNull();
+
+  Future<void> deleteAll() => delete(habits).go();
+
+  Future<void> deleteAllLogs() => delete(habitLogs).go();
+
+  Future<void> insertLogRaw(HabitLogsCompanion entry) =>
+      into(habitLogs).insert(entry, mode: InsertMode.insertOrIgnore);
+
   Future<void> updateHabit(String id, HabitsCompanion entry) =>
       (update(habits)..where((h) => h.id.equals(id))).write(entry);
 
   Future<HabitLog?> logFor(String habitId, String date) {
-    return (select(
-      habitLogs,
-    )..where((l) => l.habitId.equals(habitId) & l.date.equals(date)))
+    return (select(habitLogs)
+          ..where((l) => l.habitId.equals(habitId) & l.date.equals(date)))
         .getSingleOrNull();
   }
 
@@ -45,14 +64,15 @@ class HabitsDao extends DatabaseAccessor<AppDatabase> with _$HabitsDaoMixin {
     return into(habitLogs).insert(
       entry,
       onConflict: DoUpdate(
-        (old) => HabitLogsCompanion(
-          value: entry.value,
-          updatedAt: entry.updatedAt,
-        ),
+        (old) =>
+            HabitLogsCompanion(value: entry.value, updatedAt: entry.updatedAt),
         target: [habitLogs.habitId, habitLogs.date],
       ),
     );
   }
+
+  Future<void> updateLog(String id, HabitLogsCompanion entry) =>
+      (update(habitLogs)..where((l) => l.id.equals(id))).write(entry);
 
   Future<void> deleteLog(String habitId, String date) {
     return (delete(

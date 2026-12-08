@@ -32,8 +32,7 @@ abstract final class WeekdayMask {
   static int withoutWeekday(int mask, int weekday) =>
       mask & ~bitForWeekday(weekday);
 
-  static int toggle(int mask, int weekday) =>
-      mask ^ bitForWeekday(weekday);
+  static int toggle(int mask, int weekday) => mask ^ bitForWeekday(weekday);
 
   /// Список включённых дней в порядке Пн..Вс.
   static List<int> weekdaysOf(int mask) => [

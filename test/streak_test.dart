@@ -19,8 +19,7 @@ Habit habit({
     target: target,
     weekdays: weekdays,
     sortOrder: 0,
-    createdAt:
-        (createdAt ?? DateTime(2020, 1, 1)).millisecondsSinceEpoch,
+    createdAt: (createdAt ?? DateTime(2020, 1, 1)).millisecondsSinceEpoch,
   );
 }
 
@@ -52,7 +51,10 @@ void main() {
       // Пн–Пт: сегодня вторник 8-е, впереди понедельник 7-е,
       // затем выходные 5–6 (пропуск), пятница 4-е.
       final value = calculateStreak(
-        habit: habit(type: HabitType.binary, weekdays: WeekdayMask.weekdaysOnly),
+        habit: habit(
+          type: HabitType.binary,
+          weekdays: WeekdayMask.weekdaysOnly,
+        ),
         valuesByDate: logs([
           '2026-12-08',
           '2026-12-07',

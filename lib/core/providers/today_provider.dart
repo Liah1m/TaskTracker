@@ -10,10 +10,7 @@ class TodayNotifier extends Notifier<DateKey> {
 
   @override
   DateKey build() {
-    _timer = Timer.periodic(
-      const Duration(minutes: 1),
-      (_) => refresh(),
-    );
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) => refresh());
     ref.onDispose(() => _timer?.cancel());
     return DateKey.today();
   }

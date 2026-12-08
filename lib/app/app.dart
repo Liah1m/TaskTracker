@@ -6,13 +6,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'theme/app_theme.dart';
+import '../features/habits/notification_sync.dart';
 import '../features/home/home_page.dart';
+import '../features/widget/habit_widget_provider.dart';
 
-class TaskTrackerApp extends StatelessWidget {
+class TaskTrackerApp extends ConsumerWidget {
   const TaskTrackerApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(notificationSyncProvider);
+    ref.watch(habitWidgetSyncProvider);
+
     return MaterialApp(
       title: 'TaskTracker',
       debugShowCheckedModeBanner: false,

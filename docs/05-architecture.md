@@ -66,13 +66,14 @@ lib/
 | Пакет | Зачем |
 |---|---|
 | `flutter_riverpod` | состояние, DI |
-| `drift`, `drift_flutter`, `sqlite3_flutter_libs` | БД и реактивные запросы |
+| `drift`, `drift_flutter`, `sqlite3` | БД и реактивные запросы (sqlite3 собирается нативно) |
 | `go_router` | навигация (пока один маршрут, но готово к росту) |
 | `intl` | русские даты/числа |
 | `uuid` | идентификаторы |
-| `flutter_local_notifications`, `timezone` | напоминания (P1) |
-| `home_widget` | виджеты (P1) |
-| `path_provider`, `share_plus`, `file_picker` | экспорт/импорт (P1) |
+| `flutter_local_notifications`, `timezone`, `flutter_timezone` | напоминания |
+| `home_widget` | Android-виджет |
+| `shared_preferences` | настройки |
+| `path_provider`, `share_plus`, `file_picker` | экспорт/импорт |
 
 Dev: `drift_dev`, `build_runner`, `flutter_lints`.
 

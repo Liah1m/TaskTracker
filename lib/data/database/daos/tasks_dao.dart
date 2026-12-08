@@ -37,6 +37,15 @@ class TasksDao extends DatabaseAccessor<AppDatabase> with _$TasksDaoMixin {
 
   Future<void> insertTask(TasksCompanion entry) => into(tasks).insert(entry);
 
+  Future<void> insertTaskRaw(
+    TasksCompanion entry, {
+    InsertMode mode = InsertMode.insertOrAbort,
+  }) => into(tasks).insert(entry, mode: mode);
+
+  Future<List<Task>> all() => select(tasks).get();
+
+  Future<void> deleteAll() => delete(tasks).go();
+
   Future<void> updateTask(String id, TasksCompanion entry) =>
       (update(tasks)..where((t) => t.id.equals(id))).write(entry);
 

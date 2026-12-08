@@ -61,7 +61,7 @@ class _TaskEditSheetState extends ConsumerState<TaskEditSheet> {
     super.dispose();
   }
 
-  Future<void> _save() async {
+  Future<void> _save({bool close = true}) async {
     if (_saving) return;
     setState(() {
       _saving = true;
@@ -85,10 +85,14 @@ class _TaskEditSheetState extends ConsumerState<TaskEditSheet> {
           dueDate: _dueDate,
         );
         if (mounted) {
-          _title.clear();
-          _notes.clear();
-          setState(() => _dueDate = null);
-          _titleFocus.requestFocus();
+          if (close) {
+            Navigator.of(context).pop();
+          } else {
+            _title.clear();
+            _notes.clear();
+            setState(() => _dueDate = null);
+            _titleFocus.requestFocus();
+          }
         }
       }
     } on AppFailure catch (failure) {
@@ -185,7 +189,7 @@ class _TaskEditSheetState extends ConsumerState<TaskEditSheet> {
               textInputAction: TextInputAction.done,
               textCapitalization: TextCapitalization.sentences,
               maxLength: 200,
-              onSubmitted: (_) => _save(),
+              onSubmitted: (_) => _save(close: false),
               decoration: InputDecoration(
                 labelText: 'Название',
                 errorText: _error,

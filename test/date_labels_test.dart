@@ -23,10 +23,7 @@ void main() {
     });
 
     test('другой год — с годом', () {
-      expect(
-        dueDateLabel(const DateKey(2025, 5, 3), now: now),
-        '3 мая 2025',
-      );
+      expect(dueDateLabel(const DateKey(2025, 5, 3), now: now), '3 мая 2025');
     });
   });
 

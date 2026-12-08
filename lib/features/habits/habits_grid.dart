@@ -22,9 +22,8 @@ class HabitsGrid extends ConsumerWidget {
         padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
         child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
       ),
-      error: (error, _) => _HabitsError(
-        onRetry: () => ref.invalidate(activeHabitsProvider),
-      ),
+      error: (error, _) =>
+          _HabitsError(onRetry: () => ref.invalidate(activeHabitsProvider)),
       data: (_) {
         if (views.isEmpty) {
           return _EmptyHabits(onAdd: () => HabitEditSheet.show(context));

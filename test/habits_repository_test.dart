@@ -23,6 +23,7 @@ void main() {
     int type = HabitType.binary,
     int target = 1,
     int weekdays = WeekdayMask.everyDay,
+    String? reminderTime,
   }) async {
     await repo.create(
       title: title,
@@ -31,6 +32,7 @@ void main() {
       type: type,
       target: target,
       weekdays: weekdays,
+      reminderTime: reminderTime,
     );
     return (await repo.watchActive().first).single;
   }
@@ -100,10 +102,7 @@ void main() {
   });
 
   test('логи уникальны по привычке и дате', () async {
-    final habit = await createHabit(
-      type: HabitType.counter,
-      target: 10,
-    );
+    final habit = await createHabit(type: HabitType.counter, target: 10);
     final day = DateKey(2026, 12, 8);
 
     await repo.toggle(habit, date: day);
@@ -122,6 +121,34 @@ void main() {
 
     await repo.restore(habit.id);
     expect(await repo.watchActive().first, hasLength(1));
+  });
+
+  test('напоминание сохраняется и валидируется', () async {
+    final habit = await createHabit(reminderTime: '08:15');
+    expect(habit.reminderTime, '08:15');
+
+    await repo.update(
+      habit,
+      title: habit.title,
+      icon: habit.icon,
+      color: habit.color,
+      type: habit.type,
+      weekdays: habit.weekdays,
+      reminderTime: null,
+    );
+    expect((await repo.watchActive().first).single.reminderTime, isNull);
+
+    expect(
+      () => repo.create(
+        title: 'Вода',
+        icon: 'water',
+        color: 0,
+        type: HabitType.binary,
+        weekdays: WeekdayMask.everyDay,
+        reminderTime: '25:00',
+      ),
+      throwsA(isA<AppFailure>()),
+    );
   });
 
   test('обновление меняет поля', () async {

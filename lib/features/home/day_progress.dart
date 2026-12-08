@@ -9,8 +9,5 @@ final dayProgressProvider = Provider<({int done, int total})>((ref) {
   final habits = ref.watch(habitsTodayProvider);
   final habitsDone = habits.where((h) => h.isDone).length;
 
-  return (
-    done: tasks.done + habitsDone,
-    total: tasks.total + habits.length,
-  );
+  return (done: tasks.done + habitsDone, total: tasks.total + habits.length);
 });
