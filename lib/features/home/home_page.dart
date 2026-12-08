@@ -1,19 +1,21 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/theme/tokens.dart';
+import '../tasks/task_edit_sheet.dart';
+import '../tasks/task_providers.dart';
+import '../tasks/tasks_section.dart';
 
 /// Главный и единственный экран-хост (docs/03-ux-flows.md).
-///
-/// На этом этапе (M0) — каркас: шапка с датой и пустые секции.
-/// Секции наполняются в M1 (задачи) и M2 (привычки).
-class HomePage extends StatelessWidget {
+class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final now = DateTime.now();
+    final progress = ref.watch(tasksDayProgressProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -29,12 +31,9 @@ class HomePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Text(
-                    _dateLabel(now),
-                    style: textTheme.titleLarge,
-                  ),
+                  child: Text(_dateLabel(now), style: textTheme.titleLarge),
                 ),
-                const _DayProgress(done: 0, total: 0),
+                _DayProgress(done: progress.done, total: progress.total),
               ],
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -46,16 +45,12 @@ class HomePage extends StatelessWidget {
             const SizedBox(height: AppSpacing.xl),
             const _SectionTitle('ЗАДАЧИ'),
             const SizedBox(height: AppSpacing.md),
-            const _Placeholder(text: 'Задач нет. Нажмите +, чтобы добавить.'),
+            const TasksSection(),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Добавление задач появится в M1')),
-          );
-        },
+        onPressed: () => TaskEditSheet.show(context),
         child: const Icon(Icons.add),
       ),
     );
@@ -88,7 +83,7 @@ class _DayProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final complete = total > 0 && done == total;
-    final color = complete ? AppColors.success : AppColors.textSecondary;
+    final color = complete ? AppColors.success : theme.textTheme.bodySmall?.color;
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -96,9 +91,9 @@ class _DayProgress extends StatelessWidget {
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: theme.dividerColor),
       ),
       child: Text(
         '$done/$total',
@@ -124,9 +119,9 @@ class _Placeholder extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: theme.dividerColor),
       ),
       child: Text(text, style: theme.textTheme.bodySmall),
     );

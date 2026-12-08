@@ -1,6 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:tasktracker/app/app.dart';
+import 'package:tasktracker/data/database/app_database.dart';
+import 'package:tasktracker/features/tasks/task_providers.dart';
 
 void main() {
   setUpAll(() async {
@@ -8,10 +11,19 @@ void main() {
   });
 
   testWidgets('главный экран показывает обе секции', (tester) async {
-    await tester.pumpWidget(const TaskTrackerRoot());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          activeTasksProvider.overrideWith((ref) => Stream.value(<Task>[])),
+          completedTasksProvider.overrideWith((ref) => Stream.value(<Task>[])),
+        ],
+        child: const TaskTrackerApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('ПРИВЫЧКИ'), findsOneWidget);
     expect(find.text('ЗАДАЧИ'), findsOneWidget);
+    expect(find.text('Задач нет. Нажмите +, чтобы добавить.'), findsOneWidget);
   });
 }
