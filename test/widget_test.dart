@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:tasktracker/app/app.dart';
 import 'package:tasktracker/data/database/app_database.dart';
+import 'package:tasktracker/features/habits/habit_providers.dart';
 import 'package:tasktracker/features/tasks/task_providers.dart';
 
 void main() {
@@ -16,6 +17,10 @@ void main() {
         overrides: [
           activeTasksProvider.overrideWith((ref) => Stream.value(<Task>[])),
           completedTasksProvider.overrideWith((ref) => Stream.value(<Task>[])),
+          activeHabitsProvider.overrideWith((ref) => Stream.value(<Habit>[])),
+          recentHabitLogsProvider.overrideWith(
+            (ref) => Stream.value(<HabitLog>[]),
+          ),
         ],
         child: const TaskTrackerApp(),
       ),

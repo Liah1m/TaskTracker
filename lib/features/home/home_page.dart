@@ -1,21 +1,49 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/providers/today_provider.dart';
+import '../habits/habit_edit_sheet.dart';
+import '../habits/habits_grid.dart';
 import '../tasks/task_edit_sheet.dart';
-import '../tasks/task_providers.dart';
 import '../tasks/tasks_section.dart';
+import 'day_progress.dart';
 
 /// Главный и единственный экран-хост (docs/03-ux-flows.md).
-class HomePage extends ConsumerWidget {
+class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends ConsumerState<HomePage>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.read(todayProvider.notifier).refresh();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final now = DateTime.now();
-    final progress = ref.watch(tasksDayProgressProvider);
+    final progress = ref.watch(dayProgressProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -37,11 +65,17 @@ class HomePage extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xl),
-            const _SectionTitle('ПРИВЫЧКИ'),
-            const SizedBox(height: AppSpacing.md),
-            const _Placeholder(
-              text: 'Пока нет привычек. Добавьте первую — например, пить воду.',
+            _SectionTitle(
+              'ПРИВЫЧКИ',
+              action: IconButton(
+                onPressed: () => HabitEditSheet.show(context),
+                icon: const Icon(Icons.add, size: 20),
+                tooltip: 'Добавить привычку',
+                visualDensity: VisualDensity.compact,
+              ),
             ),
+            const SizedBox(height: AppSpacing.md),
+            const HabitsGrid(),
             const SizedBox(height: AppSpacing.xl),
             const _SectionTitle('ЗАДАЧИ'),
             const SizedBox(height: AppSpacing.md),
@@ -63,13 +97,21 @@ class HomePage extends ConsumerWidget {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
+  const _SectionTitle(this.text, {this.action});
 
   final String text;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
-    return Text(text, style: Theme.of(context).textTheme.labelSmall);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(text, style: Theme.of(context).textTheme.labelSmall),
+        ),
+        ?action,
+      ],
+    );
   }
 }
 
@@ -83,7 +125,9 @@ class _DayProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final complete = total > 0 && done == total;
-    final color = complete ? AppColors.success : theme.textTheme.bodySmall?.color;
+    final color = complete
+        ? AppColors.success
+        : theme.textTheme.bodySmall?.color;
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -102,28 +146,6 @@ class _DayProgress extends StatelessWidget {
           fontSize: 13,
         ),
       ),
-    );
-  }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: theme.dividerColor),
-      ),
-      child: Text(text, style: theme.textTheme.bodySmall),
     );
   }
 }

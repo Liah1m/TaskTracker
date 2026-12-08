@@ -1,12 +1,13 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import 'daos/habits_dao.dart';
 import 'daos/tasks_dao.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Habits, HabitLogs, Tasks], daos: [TasksDao])
+@DriftDatabase(tables: [Habits, HabitLogs, Tasks], daos: [TasksDao, HabitsDao])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
