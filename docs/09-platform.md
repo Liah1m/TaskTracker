@@ -7,6 +7,7 @@
 | applicationId / bundleId | `dev.liah1m.tasktracker` |
 | Название | TaskTracker |
 | Android minSdk | 26 (Android 8.0) |
+| Android compileSdk | 37 + core library desugaring (требование `flutter_local_notifications` 23) |
 | Android targetSdk | актуальный на момент сборки |
 | iOS deployment target | 14.0 |
 | Версия | `0.3.0+4` (semver + build number) |
